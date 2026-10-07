@@ -19,6 +19,7 @@ class AttachmentRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('a')
             ->where('a.email IS NULL')
+            ->andWhere('a.template IS NULL') // default attachments of a template are kept
             ->andWhere('a.createdAt < :before')
             ->setParameter('before', $before)
             ->getQuery()

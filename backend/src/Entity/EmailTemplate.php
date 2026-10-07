@@ -9,9 +9,12 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\EmailTemplateRepository;
+use App\State\EmailTemplateDeleteProcessor;
 use App\State\EmailTemplateProcessor;
 use App\Template\Layouts;
 use App\Template\Placeholders;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
@@ -32,7 +35,10 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         new Get(security: "is_granted('ROLE_ADMIN') or object.isShared() or object.getOwner() == user"),
         new Post(processor: EmailTemplateProcessor::class, securityPostDenormalize: "not is_granted('ROLE_EMBED')"),
         new Patch(security: "not is_granted('ROLE_EMBED') and (is_granted('ROLE_ADMIN') or object.getOwner() == user)"),
-        new Delete(security: "not is_granted('ROLE_EMBED') and (is_granted('ROLE_ADMIN') or object.getOwner() == user)"),
+        new Delete(
+            security: "not is_granted('ROLE_EMBED') and (is_granted('ROLE_ADMIN') or object.getOwner() == user)",
+            processor: EmailTemplateDeleteProcessor::class,
+        ),
     ],
     normalizationContext: ['groups' => ['template:list', 'template:read', 'user:summary', 'tracking']],
     denormalizationContext: ['groups' => ['template:write']],
@@ -100,11 +106,28 @@ class EmailTemplate
     #[Groups(['template:list'])]
     private ?User $owner = null;
 
+    /**
+     * Default attachments: copied for the user each time the template is used (see TemplateAttachmentCopier).
+     *
+     * @var Collection<int, Attachment>
+     */
+    #[ORM\OneToMany(targetEntity: Attachment::class, mappedBy: 'template')]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
+    #[Groups(['template:list'])]
+    private Collection $attachments;
+
     use TrackedTrait;
 
     public function __construct()
     {
         $this->id = Uuid::v7();
+        $this->attachments = new ArrayCollection();
+    }
+
+    /** @return Collection<int, Attachment> */
+    public function getAttachments(): Collection
+    {
+        return $this->attachments;
     }
 
     public function getId(): Uuid

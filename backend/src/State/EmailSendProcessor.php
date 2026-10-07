@@ -4,6 +4,7 @@ namespace App\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use App\Attachment\TemplateAttachmentCopier;
 use App\Entity\Email;
 use App\Entity\Mailbox;
 use App\Inbox\InboxReplier;
@@ -38,6 +39,7 @@ final class EmailSendProcessor implements ProcessorInterface
         private readonly SenderPolicy $senders,
         private readonly MailboxRepository $mailboxes,
         private readonly InboxReplier $replier,
+        private readonly TemplateAttachmentCopier $templateAttachments,
         #[Autowire(env: 'int:ATTACHMENTS_MAX_TOTAL_SIZE')] private readonly int $maxTotalAttachmentSize,
     ) {
     }
@@ -59,7 +61,15 @@ final class EmailSendProcessor implements ProcessorInterface
         if (null !== $template && !$template->isShared() && $template->getOwner() !== $user && !$this->security->isGranted(Roles::ADMIN)) {
             throw new AccessDeniedHttpException('You cannot use this template.');
         }
+        // Content taken from the template (no body of its own, e.g. the API): its default attachments follow.
+        // A composer sends its own body and the attachments the user kept, so nothing is added then.
+        $fromTemplate = null !== $template && '' === trim($data->getHtmlBody());
         $this->renderContent($data);
+        if ($fromTemplate) {
+            foreach ($this->templateAttachments->copyFor($template, $user) as $copy) {
+                $data->addAttachment($copy);
+            }
+        }
 
         $totalSize = 0;
         foreach ($data->getAttachments() as $attachment) {

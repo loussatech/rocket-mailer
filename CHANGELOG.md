@@ -2,6 +2,16 @@
 
 Toutes les évolutions notables de Rocket Mailer. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- **Pièces jointes par défaut d'un template** : fichiers joints au template (page du template, jusqu'à 10), copiés pour l'utilisateur à chaque utilisation :
+  - composeur : « Importer un template » joint les copies au message, que l'utilisateur peut retirer ;
+  - API : `POST /api/emails` avec `template` et sans `htmlBody` joint les copies ; avec son propre `htmlBody`, rien n'est ajouté ;
+  - `POST /api/email_templates/{id}/attachments` (ajout, propriétaire ou administrateur), `POST /api/email_templates/{id}/attachments/copies` (copies pour l'utilisateur), `attachments` dans le template, retrait par `DELETE /api/attachments/{id}` ; migration `Version20261007120000`.
+- `app:attachments:purge` ne supprime plus les fichiers par défaut d'un template.
+
 ## [0.8.0] - 2026-09-28
 
 ### Ajouté

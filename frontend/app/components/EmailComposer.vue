@@ -175,6 +175,19 @@ function applyTemplate(template: EmailTemplate) {
   draft.subject = renderPlaceholders(draft.subject, values, false)
   draft.htmlBody = renderPlaceholders(draft.htmlBody, values, true)
   refreshMissing()
+  addTemplateAttachments(template)
+}
+
+/** The default attachments of a template: copies for this user, joined like any uploaded file. */
+async function addTemplateAttachments(template: EmailTemplate) {
+  if (!template.attachments?.length) return
+  try {
+    const copies = await api<Attachment[]>(`/api/email_templates/${template.id}/attachments/copies`, { method: 'POST' })
+    attachments.value = [...attachments.value, ...copies].slice(0, 10)
+  }
+  catch (error) {
+    toast.add({ title: 'Pièces jointes du template indisponibles', description: apiErrorMessage(error), color: 'warning' })
+  }
 }
 
 /** Template requested by the host application: an id or an IRI. */

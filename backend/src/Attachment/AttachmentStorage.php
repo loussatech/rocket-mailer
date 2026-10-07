@@ -42,6 +42,13 @@ final class AttachmentStorage
         return $this->directory.\DIRECTORY_SEPARATOR.basename($storageName);
     }
 
+    /** Copies the file of an attachment to the one of another attachment. */
+    public function copy(Attachment $source, Attachment $target): void
+    {
+        $this->filesystem->mkdir($this->directory, 0o750);
+        $this->filesystem->copy($this->path($source), $this->path($target), true);
+    }
+
     public function delete(Attachment $attachment): void
     {
         $this->filesystem->remove($this->path($attachment));

@@ -4,7 +4,13 @@ import type { Attachment } from '~/types/api'
 const MAX_ATTACHMENTS = 10
 
 const attachments = defineModel<Attachment[]>({ required: true })
-const props = defineProps<{ disabled?: boolean }>()
+const props = withDefaults(defineProps<{
+  disabled?: boolean
+  /** Where the files are uploaded: the default attachments of a template use their own endpoint. */
+  uploadUrl?: string
+  /** Files that are kept (template): a failed removal is reported and the file stays. */
+  persistent?: boolean
+}>(), { uploadUrl: '/api/attachments' })
 const emit = defineEmits<{ busy: [busy: boolean] }>()
 
 const api = useApi()
@@ -30,7 +36,7 @@ async function upload(files: FileList | File[]) {
     try {
       const body = new FormData()
       body.append('file', file)
-      attachments.value = [...attachments.value, await api<Attachment>('/api/attachments', { method: 'POST', body })]
+      attachments.value = [...attachments.value, await api<Attachment>(props.uploadUrl, { method: 'POST', body })]
     }
     catch (error) {
       toast.add({ title: `« ${file.name} » n'a pas pu être joint`, description: apiErrorMessage(error), color: 'error' })
@@ -42,12 +48,15 @@ async function upload(files: FileList | File[]) {
 }
 
 async function remove(attachment: Attachment) {
+  const previous = attachments.value
   attachments.value = attachments.value.filter(a => a.id !== attachment.id)
   try {
     await api(`/api/attachments/${attachment.id}`, { method: 'DELETE' })
   }
-  catch {
-    // Not blocking: unsent uploads are purged server-side anyway.
+  catch (error) {
+    if (!props.persistent) return // Not blocking: unsent uploads are purged server-side anyway.
+    attachments.value = previous
+    toast.add({ title: `« ${attachment.filename} » n'a pas pu être retiré`, description: apiErrorMessage(error), color: 'error' })
   }
 }
 

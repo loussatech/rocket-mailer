@@ -24,8 +24,8 @@ use Symfony\Component\Uid\Uuid;
     operations: [
         new Get(security: "is_granted('ROLE_ADMIN') or object.getOwner() == user"),
         new Delete(
-            security: "object.getOwner() == user and object.getEmail() === null",
-            securityMessage: 'Only your own attachments that have not been sent can be removed.',
+            security: "object.getEmail() === null and (object.getOwner() == user or (object.getTemplate() !== null and (is_granted('ROLE_ADMIN') or object.getTemplate().getOwner() == user)))",
+            securityMessage: 'Only your own attachments that have not been sent, or the default attachments of your templates, can be removed.',
             processor: AttachmentDeleteProcessor::class,
         ),
     ],
@@ -35,19 +35,19 @@ class Attachment
 {
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
-    #[Groups(['attachment:read', 'email:read'])]
+    #[Groups(['attachment:read', 'email:read', 'template:list'])]
     private Uuid $id;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['attachment:read', 'email:read'])]
+    #[Groups(['attachment:read', 'email:read', 'template:list'])]
     private string $filename;
 
     #[ORM\Column(length: 127)]
-    #[Groups(['attachment:read', 'email:read'])]
+    #[Groups(['attachment:read', 'email:read', 'template:list'])]
     private string $mimeType;
 
     #[ORM\Column]
-    #[Groups(['attachment:read', 'email:read'])]
+    #[Groups(['attachment:read', 'email:read', 'template:list'])]
     private int $size;
 
     /** Name of the file in the attachments storage directory (never exposed). */
@@ -61,6 +61,11 @@ class Attachment
     #[ORM\ManyToOne(inversedBy: 'attachments')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
     private ?Email $email = null;
+
+    /** Set for a default attachment of a template: it is copied for the user each time the template is used, never sent as is. */
+    #[ORM\ManyToOne(inversedBy: 'attachments')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?EmailTemplate $template = null;
 
     use TrackedTrait;
 
@@ -109,8 +114,24 @@ class Attachment
         return $this->email;
     }
 
+    public function getTemplate(): ?EmailTemplate
+    {
+        return $this->template;
+    }
+
+    public function setTemplate(?EmailTemplate $template): static
+    {
+        $this->template = $template;
+
+        return $this;
+    }
+
     public function attachTo(Email $email): void
     {
+        if (null !== $this->template) {
+            throw new \LogicException('A default attachment of a template cannot be sent as is.');
+        }
+
         if (null !== $this->email) {
             throw new \LogicException('This attachment has already been sent.');
         }

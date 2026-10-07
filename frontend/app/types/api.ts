@@ -29,6 +29,8 @@ export interface EmailTemplateSummary extends Tracked {
   defaultSubject: string | null
   shared: boolean
   owner: UserSummary
+  /** Files attached by default: copied for whoever writes a message from this template. */
+  attachments: Attachment[]
 }
 
 export interface EmailTemplate extends EmailTemplateSummary {

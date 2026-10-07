@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EmailLayout, EmailTemplate, TemplateVariable, TemplateVersion } from '~/types/api'
+import type { Attachment, EmailLayout, EmailTemplate, TemplateVariable, TemplateVersion } from '~/types/api'
 
 const route = useRoute()
 const api = useApi()
@@ -80,11 +80,15 @@ function removeVariable(index: number) {
   dirty.value = true
 }
 
+// Default attachments: uploaded and removed right away (not part of "Enregistrer"), copied for whoever uses the template.
+const defaultAttachments = ref<Attachment[]>([])
+
 const canEdit = computed(() => isNew.value || auth.isAdmin.value || template.value?.owner.id === auth.me.value?.user?.id)
 
 async function load() {
   if (isNew.value) return
   template.value = await api<EmailTemplate>(`/api/email_templates/${id.value}`)
+  defaultAttachments.value = template.value.attachments ?? []
   variables.value = template.value.variables.map(({ name, label, defaultValue }) => ({ name, label, defaultValue }))
   Object.assign(meta, {
     name: template.value.name,
@@ -238,6 +242,22 @@ onBeforeRouteLeave(() => {
             />
           </UFormField>
           <USwitch v-model="meta.shared" :disabled="!canEdit" label="Partagé" class="pb-2" @update:model-value="dirty = true" />
+        </div>
+        <div class="w-full pb-2">
+          <p class="mb-1 text-sm font-medium">
+            Pièces jointes par défaut
+          </p>
+          <AttachmentsField
+            v-if="!isNew"
+            v-model="defaultAttachments"
+            :upload-url="`/api/email_templates/${id}/attachments`"
+            persistent
+            :disabled="!canEdit"
+            data-testid="template-attachments"
+          />
+          <p v-else class="text-sm text-muted">
+            Enregistrez le template pour lui joindre des fichiers : ils seront ajoutés à chaque message écrit à partir de lui.
+          </p>
         </div>
       </UDashboardToolbar>
     </template>
