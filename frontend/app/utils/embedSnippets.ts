@@ -101,7 +101,7 @@ export function nuxtSnippet({ baseUrl, applicationId, draft }: EmbedSnippetInput
   const clean = cleanDraft(draft)
   return `// nuxt.config.ts
 export default defineNuxtConfig({
-  extends: ['github:fayouz/rocket-mailer/integrations/nuxt#develop'],
+  extends: ['github:loussatech/rocket-mailer/integrations/nuxt#develop'],
 })
 
 // .env

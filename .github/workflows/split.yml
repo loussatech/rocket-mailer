@@ -1,6 +1,6 @@
 # Publishes the integration clients to their read-only mirror repositories (as Symfony does for its components):
-#   integrations/nuxt    -> fayouz/rocket-mailer-nuxt
-#   integrations/symfony -> fayouz/rocket-mailer-symfony
+#   integrations/nuxt    -> loussatech/rocket-mailer-nuxt
+#   integrations/symfony -> loussatech/rocket-mailer-symfony
 # Setup: create both (empty) repositories, then add a SPLIT_TOKEN secret: a fine-grained token with
 # "Contents: read and write" on them. Without the secret, this workflow does nothing.
 name: Split integrations
@@ -22,9 +22,9 @@ jobs:
       matrix:
         include:
           - prefix: integrations/nuxt
-            repository: fayouz/rocket-mailer-nuxt
+            repository: loussatech/rocket-mailer-nuxt
           - prefix: integrations/symfony
-            repository: fayouz/rocket-mailer-symfony
+            repository: loussatech/rocket-mailer-symfony
     steps:
       - name: Check the token
         id: token

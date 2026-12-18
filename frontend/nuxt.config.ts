@@ -15,8 +15,8 @@ export default defineNuxtConfig({
     public: {
       apiBase: 'http://localhost:8000',
       // Dashboard shortcuts.
-      docsUrl: 'https://github.com/fayouz/rocket-mailer/tree/develop/docs/content',
-      changelogUrl: 'https://github.com/fayouz/rocket-mailer/blob/develop/CHANGELOG.md',
+      docsUrl: 'https://github.com/loussatech/rocket-mailer/tree/develop/docs/content',
+      changelogUrl: 'https://github.com/loussatech/rocket-mailer/blob/develop/CHANGELOG.md',
       // Test inbox (demo, local stack): "Mailpit" shortcut of the dashboard; empty: hidden.
       mailpitUrl: '',
     },

@@ -7,6 +7,6 @@ export default defineAppConfig({
   },
   site: {
     title: 'Rocket Mailer',
-    repository: 'https://github.com/fayouz/rocket-mailer',
+    repository: 'https://github.com/loussatech/rocket-mailer',
   },
 })

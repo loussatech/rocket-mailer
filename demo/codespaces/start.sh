@@ -9,8 +9,8 @@ if [ -n "${CODESPACE_NAME:-}" ]; then
   export DEMO_HOST_ORIGIN="$(public_url 4000)"
   export PUBLIC_MAILPIT_URL="$(public_url 8025)"
   # Use links that are valid even when Codespaces has not forwarded Docker port 3001.
-  export DEMO_DOCS_URL="https://github.com/fayouz/rocket-mailer/tree/develop/docs/content"
-  export DEMO_CHANGELOG_URL="https://github.com/fayouz/rocket-mailer/blob/develop/CHANGELOG.md"
+  export DEMO_DOCS_URL="https://github.com/loussatech/rocket-mailer/tree/develop/docs/content"
+  export DEMO_CHANGELOG_URL="https://github.com/loussatech/rocket-mailer/blob/develop/CHANGELOG.md"
 else
   export DEMO_MAILER_URL=http://localhost:3000
   export DEMO_HOST_ORIGIN=http://localhost:4000

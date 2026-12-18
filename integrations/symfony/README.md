@@ -1,17 +1,17 @@
 # rocket-mailer/rocket-mailer-bundle
 
-Bundle Symfony pour les applications qui intègrent [Rocket Mailer](https://github.com/fayouz/rocket-mailer). Il convient aux applications Symfony (Twig) et aux backends API Platform d'un front Nuxt, Vue ou React :
+Bundle Symfony pour les applications qui intègrent [Rocket Mailer](https://github.com/loussatech/rocket-mailer). Il convient aux applications Symfony (Twig) et aux backends API Platform d'un front Nuxt, Vue ou React :
 
 - l'endpoint `POST /rocket-mailer/token`, qui fournit un jeton d'embed pour l'utilisateur connecté ;
 - `RocketMailerClient` : envoyer un email ou un template avec ses variables, téléverser une pièce jointe, lister les templates ;
 - la fonction Twig `rocket_mailer_composer()`, qui affiche le composeur embarqué.
 
-> Ce dépôt est un miroir en lecture seule de `integrations/symfony` dans [fayouz/rocket-mailer](https://github.com/fayouz/rocket-mailer). Ouvrez les issues et les pull requests là-bas.
+> Ce dépôt est un miroir en lecture seule de `integrations/symfony` dans [loussatech/rocket-mailer](https://github.com/loussatech/rocket-mailer). Ouvrez les issues et les pull requests là-bas.
 
 ## Installation
 
 ```bash
-composer config repositories.rocket-mailer vcs https://github.com/fayouz/rocket-mailer-symfony
+composer config repositories.rocket-mailer vcs https://github.com/loussatech/rocket-mailer-symfony
 composer require rocket-mailer/rocket-mailer-bundle:dev-main
 ```
 

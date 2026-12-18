@@ -9,7 +9,7 @@ Envoi d'emails en texte enrichi, templates d'email visuels, et composeur embarqu
 | `integrations/` | Clients pour les applications appelantes : layer Nuxt (`integrations/nuxt`) et bundle Symfony (`integrations/symfony`), publiés dans des dépôts miroirs par `.github/workflows/split.yml` |
 | `docs/` | Site de documentation (Nuxt UI + Nuxt Content), avec le changelog sur `/changelog` : `cd docs && npm install && npm run dev`, puis http://localhost:3001 |
 
-Le socle commun (comptes, LDAP, SSO, applications, tableau de bord, mises à jour, modes autonome et suite) vient de **[rocket-core](https://github.com/fayouz/rocket-core)** : le bundle Symfony `rocket/core-bundle` (Composer) et le layer Nuxt `@rocket/core` (npm). Rocket Mailer n'y ajoute que son métier : envois, templates, layouts, boîtes d'envoi et boîtes partagées, adresses d'expédition, pièces jointes et composeur embarqué. Pour travailler sur les deux à la fois : `ROCKET_CORE_LAYER=../../rocket-core/nuxt npm run dev` côté front, et un dépôt `path` Composer côté backend.
+Le socle commun (comptes, LDAP, SSO, applications, tableau de bord, mises à jour, modes autonome et suite) vient de **[rocket-core](https://github.com/loussatech/rocket-core)** : le bundle Symfony `rocket/core-bundle` (Composer) et le layer Nuxt `@rocket/core` (npm). Rocket Mailer n'y ajoute que son métier : envois, templates, layouts, boîtes d'envoi et boîtes partagées, adresses d'expédition, pièces jointes et composeur embarqué. Pour travailler sur les deux à la fois : `ROCKET_CORE_LAYER=../../rocket-core/nuxt npm run dev` côté front, et un dépôt `path` Composer côté backend.
 
 ## Démarrage rapide
 
@@ -49,7 +49,7 @@ cd frontend && npm install && npm run dev            # NUXT_PUBLIC_API_BASE=http
 - **Mes envois** et **Tous les envois** (admin) : recherche dans l'objet et les destinataires, filtres par statut, application, expéditeur et période, pagination. Les mêmes filtres existent dans l'API (`GET /api/emails?q=…&status=…`).
 
 ### Utilisateurs, LDAP et authentification unique
-- Comptes **locaux** (mot de passe haché), **LDAP** (authentification par bind sur l'annuaire) ou **SSO** : connexion via un fournisseur **OpenID Connect** comme [Rocket Auth](https://github.com/fayouz/rocket-auth) (Administration → Serveurs d'authentification). Voir `docs/content/5.administration/8.sso.md`.
+- Comptes **locaux** (mot de passe haché), **LDAP** (authentification par bind sur l'annuaire) ou **SSO** : connexion via un fournisseur **OpenID Connect** comme [Rocket Auth](https://github.com/loussatech/rocket-auth) (Administration → Serveurs d'authentification). Voir `docs/content/5.administration/8.sso.md`.
 - **Autonome ou dans la suite Rocket** : avec `ROCKET_AUTH_URL`, la connexion passe par Rocket Auth, qui gère les comptes, les groupes et l'annuaire (voir `docs/content/1.getting-started/2.installation.md`).
 - Synchronisation : `php bin/console app:ldap:sync [--dry-run]` (à planifier en cron) ou bouton « Synchroniser LDAP » (admin).
   Elle crée et met à jour les comptes et désactive ceux qui ont disparu de l'annuaire. Elle ne prend jamais le contrôle d'un compte local portant le même email.
@@ -150,8 +150,8 @@ Toutes les entités sont **Timestampable** et **Blameable** (`createdAt`, `updat
 `.github/workflows/ci.yml` :
 - à chaque push et pull request : lint du container, validation du schéma Doctrine, PHPUnit, puis ESLint, typecheck et build Nuxt ;
 - sur `main`, `develop` et les tags `v*` : build et push des images sur **ghcr.io** :
-  - `ghcr.io/fayouz/rocket-mailer-api`
-  - `ghcr.io/fayouz/rocket-mailer-front`
+  - `ghcr.io/loussatech/rocket-mailer-api`
+  - `ghcr.io/loussatech/rocket-mailer-front`
 
   Les tags d'image suivent le nom de branche, le semver, le sha court, et `latest` pour `main`.
 
