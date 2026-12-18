@@ -1,19 +1,19 @@
 # @rocket-mailer/nuxt
 
-Layer Nuxt pour les applications qui intègrent [Rocket Mailer](https://github.com/fayouz/rocket-mailer) :
+Layer Nuxt pour les applications qui intègrent [Rocket Mailer](https://github.com/loussatech/rocket-mailer) :
 
 - le composant `<RocketMailerComposer>` (composeur d'email embarqué) ;
 - l'endpoint `POST /api/rocket-mailer/token`, qui fournit un jeton d'embed pour l'utilisateur connecté ;
 - les utilitaires serveur `sendRocketMailerEmail()`, `rocketMailerFetch()` et `resolveRocketMailerUser()`.
 
-> Ce dépôt est un miroir en lecture seule de `integrations/nuxt` dans [fayouz/rocket-mailer](https://github.com/fayouz/rocket-mailer). Ouvrez les issues et les pull requests là-bas.
+> Ce dépôt est un miroir en lecture seule de `integrations/nuxt` dans [loussatech/rocket-mailer](https://github.com/loussatech/rocket-mailer). Ouvrez les issues et les pull requests là-bas.
 
 ## Installation
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-  extends: ['github:fayouz/rocket-mailer-nuxt'], // ou 'github:fayouz/rocket-mailer/integrations/nuxt#develop'
+  extends: ['github:loussatech/rocket-mailer-nuxt'], // ou 'github:loussatech/rocket-mailer/integrations/nuxt#develop'
 })
 ```
 

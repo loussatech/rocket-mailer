@@ -7,7 +7,7 @@ parameters:
     env(ATTACHMENTS_MAX_TOTAL_SIZE): '26214400'
     env(MAILBOX_ENCRYPTION_KEY): ''
     env(MAILBOX_TIMEOUT): '15'
-    env(UPDATE_REPOSITORY): 'fayouz/rocket-mailer'
+    env(UPDATE_REPOSITORY): 'loussatech/rocket-mailer'
     env(DEMO_HOST_ORIGIN): 'http://localhost:4000'
     env(DEMO_MAILBOX_SMTP): ''
     env(DEMO_MAILBOX_IMAP): ''
